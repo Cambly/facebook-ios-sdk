@@ -1208,7 +1208,14 @@ static id<FBSDKMetadataIndexing> g_metadataIndexer = nil;
 
 - (void)publishATE
 {
-  if (self.appID.length == 0) {
+  [self publishATEWithInfoDictionary:NSBundle.mainBundle.infoDictionary];
+}
+
+- (void)publishATEWithInfoDictionary:(NSDictionary *)info
+{
+  // ATE has its own remote gate and bypasses FacebookAutoLogAppEventsEnabled.
+  // Let Kids opt out before the publisher builds an event or records a ping.
+  if ([info[@"CamblyDisableFacebookATE"] boolValue] || self.appID.length == 0) {
     return;
   }
 

@@ -30,6 +30,7 @@
 - (instancetype)initWithFlushBehavior:(FBSDKAppEventsFlushBehavior)flushBehavior
                  flushPeriodInSeconds:(int)flushPeriodInSeconds;
 - (void)publishATE;
+- (void)publishATEWithInfoDictionary:(NSDictionary *)info;
 + (void)setSettings:(id<FBSDKSettings>)settings;
 @end
 
@@ -100,6 +101,9 @@
                      appEventsStateProvider:[TestAppEventsStateProvider new]
                                    swizzler:TestSwizzler.class
                        advertiserIDProvider:[TestAdvertiserIDProvider new]];
+
+  [appEvents publishATEWithInfoDictionary:@{@"CamblyDisableFacebookATE" : @YES}];
+  XCTAssertFalse(publisher.publishAteWasCalled, "The host opt-out must suppress ATE even with an app ID");
 
   [appEvents publishATE];
   XCTAssertTrue(
